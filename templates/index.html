@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Académico — Turso</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 24px; color: #1f2937; }
+    .container { max-width: 980px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+    h1 { margin-top: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { background: #2563eb; color: #fff; border: 0; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .alert { background: #fef3c7; border: 1px solid #f59e0b; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; text-align: center; }
+    .card .num { font-size: 28px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 10px 8px; text-align: left; }
+    th { background: #f1f5f9; }
+    .ok { color: #15803d; font-weight: 700; }
+    .bad { color: #b91c1c; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Sistema Académico (Turso / libSQL)</h1>
+    <p>Registro persistente de notas, asistencia, recuperación y resumen general.</p>
+
+    {% if error %}
+      <div class="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <div class="grid">
+        <div>
+          <label for="nombre">Nombre del estudiante</label>
+          <input id="nombre" name="nombre" type="text" required value="{{ prev.get('nombre', '') }}" placeholder="Ej: Ana Pérez" />
+        </div>
+        <div>
+          <label for="medio_ciclo">Medio ciclo (0 - 10)</label>
+          <input id="medio_ciclo" name="medio_ciclo" type="number" step="0.1" min="0" max="10" required value="{{ prev.get('medio_ciclo', '') }}" />
+        </div>
+        <div>
+          <label for="fin_ciclo">Fin de ciclo (0 - 10)</label>
+          <input id="fin_ciclo" name="fin_ciclo" type="number" step="0.1" min="0" max="10" required value="{{ prev.get('fin_ciclo', '') }}" />
+        </div>
+        <div>
+          <label for="asistencia">Asistencia (0 - 100%)</label>
+          <input id="asistencia" name="asistencia" type="number" step="0.1" min="0" max="100" required value="{{ prev.get('asistencia', '') }}" />
+        </div>
+        <div>
+          <label for="nota_recuperacion">Recuperación (si aplica)</label>
+          <input id="nota_recuperacion" name="nota_recuperacion" type="number" step="0.1" min="0" max="10" value="{{ prev.get('nota_recuperacion', '') }}" />
+        </div>
+      </div>
+      <button type="submit">Guardar estudiante</button>
+    </form>
+
+    <div class="cards">
+      <div class="card"><div class="num">{{ total }}</div><div>Total estudiantes</div></div>
+      <div class="card"><div class="num ok">{{ aprobados }}</div><div>Aprobados</div></div>
+      <div class="card"><div class="num bad">{{ reprobados }}</div><div>Reprobados</div></div>
+    </div>
+
+    <h2>Estudiantes guardados</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>MC</th>
+          <th>FC</th>
+          <th>Asist.</th>
+          <th>Prom.</th>
+          <th>Rec.</th>
+          <th>Final</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in estudiantes %}
+          <tr>
+            <td>{{ e.nombre }}</td>
+            <td>{{ "%.2f"|format(e.medio_ciclo) }}</td>
+            <td>{{ "%.2f"|format(e.fin_ciclo) }}</td>
+            <td>{{ "%.1f"|format(e.asistencia) }}%</td>
+            <td>{{ "%.2f"|format(e.promedio) }}</td>
+            <td>{{ "%.2f"|format(e.nota_recuperacion) if e.nota_recuperacion is not none else "-" }}</td>
+            <td>{{ "%.2f"|format(e.nota_final) }}</td>
+            <td class="{{ 'ok' if e.aprobo == 1 else 'bad' }}">{{ e.estado }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">Aún no hay estudiantes guardados en Turso.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
